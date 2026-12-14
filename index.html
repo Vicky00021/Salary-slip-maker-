@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#8f1d2c">
+<title>Salary Slip Maker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--brand:#982334;--line:#222;--muted:#666;--bg:#f3f4f6}
+*{box-sizing:border-box}body{margin:0;font:15px Arial,sans-serif;background:var(--bg);color:#171717}
+header{background:var(--brand);color:white;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header h1{font-size:21px;margin:0}header small{opacity:.9}
+main{max-width:1180px;margin:18px auto;padding:0 14px;display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:18px}
+.panel{background:white;border-radius:12px;padding:16px;box-shadow:0 2px 12px #0000000c}
+h2{font-size:18px;margin:0 0 13px;color:#8f1d2c}h3{font-size:16px;margin:18px 0 9px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}
+label{font-size:12px;color:#444;font-weight:700}input,textarea,select{width:100%;border:1px solid #c9c9c9;border-radius:6px;padding:9px;font:14px Arial;background:white}
+input[type=checkbox]{width:auto;accent-color:var(--brand)}.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}.check{display:flex;align-items:center;gap:7px;font-size:13px}
+button{border:0;border-radius:7px;padding:10px 13px;background:var(--brand);color:white;font-weight:700;cursor:pointer}.secondary{background:#555}.light{background:#eee;color:#222}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.note{font-size:12px;color:var(--muted);line-height:1.4}.custom-row{display:grid;grid-template-columns:1fr 95px 32px;gap:6px;margin:6px 0}.custom-row input{min-width:0}.remove{background:#eee;color:#a00;padding:6px}
+#slip{background:white;border:1px solid #222;padding:0;color:#111;font-family:"Times New Roman",serif}
+.slip-head{min-height:120px;display:grid;grid-template-columns:180px 1fr;align-items:center;border-bottom:1px solid #222;padding:10px 14px;gap:10px}
+.logo-wrap{display:flex;align-items:center;justify-content:flex-start}.logo-wrap img{max-width:165px;max-height:85px;object-fit:contain}.company{text-align:center}.company h2{font: bold 23px "Times New Roman",serif;color:#111;margin:0 0 3px}.company p{margin:1px;font-size:14px}.company h3{font:bold 21px "Times New Roman",serif;margin:15px 0 4px}
+.details{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #222}.detail-col{padding:5px 9px}.detail-col:first-child{border-right:1px solid #222}.detail-line{display:grid;grid-template-columns:175px 1fr;gap:5px;padding:3px 0;font-size:16px;min-height:25px;overflow-wrap:anywhere}.detail-line .v{font-weight:400}
+.tables{display:grid;grid-template-columns:1fr 1fr}.table-box:first-child{border-right:1px solid #222}.table-title{display:grid;grid-template-columns:1fr 70px 95px;font-weight:bold;text-align:center;border-bottom:1px solid #222;padding:6px 4px;font-size:16px}.table-title span:first-child{text-align:center}.table-title.ded{grid-template-columns:1fr 95px}.pay-row{display:grid;grid-template-columns:1fr 70px 95px;padding:4px 4px;font-size:16px;min-height:29px}.pay-row.ded{grid-template-columns:1fr 95px}.pay-row span:nth-child(2),.pay-row span:nth-child(3){text-align:right}.total{border-top:1px solid #222;border-bottom:1px solid #222;font-size:15px;padding:6px 4px;display:grid;grid-template-columns:1fr 95px;gap:5px}.total span:last-child{text-align:right}
+.net{padding:10px 8px 26px;font-size:17px}.net strong{margin-left:100px}.words{font-style:italic;margin-top:15px}
+.footer{text-align:center;font-size:15px;padding:5px}
+@media(max-width:850px){main{grid-template-columns:1fr}.slip-head{grid-template-columns:110px 1fr}.logo-wrap img{max-width:100px}.detail-line{grid-template-columns:125px 1fr;font-size:14px}.pay-row,.table-title{font-size:14px;grid-template-columns:1fr 52px 78px}.pay-row.ded,.table-title.ded{grid-template-columns:1fr 78px}.total{font-size:13px}}
+@media(max-width:520px){.tables{grid-template-columns:1fr}.table-box:first-child{border-right:0;border-bottom:1px solid #222}.details{grid-template-columns:1fr}.detail-col:first-child{border-right:0;border-bottom:1px solid #222}.slip-head{grid-template-columns:78px 1fr;padding:8px}.logo-wrap img{max-width:72px}.company h2{font-size:17px}.company p{font-size:11px}.company h3{font-size:16px;margin:9px 0 2px}.detail-line{grid-template-columns:125px 1fr;font-size:13px}.grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+@media print{body{background:white}header,.editor,.screen-actions{display:none!important}main{display:block;margin:0;padding:0;max-width:none}.panel.preview-panel{box-shadow:none;padding:0;border-radius:0}#slip{border:1px solid #222;page-break-inside:avoid}.slip-head{min-height:120px}@page{size:A4 landscape;margin:10mm}}
+</style>
+</head>
+<body>
+<header><div><h1>Salary Slip Maker</h1><small>Create, preview and print salary slips</small></div><span>₹</span></header>
+<main>
+<section class="panel editor">
+<h2>Slip Details</h2>
+<div class="grid">
+<div class="field full"><label>Company Logo</label><input id="logoInput" type="file" accept="image/*"></div>
+<div class="field full"><label>Company Name</label><input id="companyName" value="Abryl Laboratories Private Limited"></div>
+<div class="field full"><label>Company Address</label><textarea id="companyAddress" rows="2">Village Bhagwanpur, Tehsil Dera Bassi,\nDistrict Sahibzada Ajit Singh Nagar, Punjab - 140507, India</textarea></div>
+<div class="field"><label>Salary Month</label><input id="month" value="Jan 2026"></div>
+<div class="field"><label>Employee Name</label><input id="empName" value="Vicky Ram [11406]"></div>
+<div class="field"><label>Join Date</label><input id="joinDate" value="11 Mar 2024"></div>
+<div class="field"><label>Designation</label><input id="designation" value="Officer"></div>
+<div class="field"><label>Department</label><input id="department" value="Warehouse"></div>
+<div class="field"><label>Location</label><input id="location" value="Derabassi"></div>
+<div class="field"><label>Bank Name</label><input id="bankName" value="ICICI Bank"></div>
+<div class="field"><label>Bank Account No.</label><input id="bankAccount" value="001301614738"></div>
+<div class="field"><label>PF No.</label><input id="pfNo" value="PB/CHD/1727090/000/0011347"></div>
+<div class="field"><label>PF UAN</label><input id="uan" value="101202400773"></div>
+<div class="field"><label>ESI No.</label><input id="esiNo"></div>
+<div class="field"><label>PAN No.</label><input id="panNo" value="BQLPR0610K"></div>
+<div class="field"><label>Effective Work Days</label><input id="workDays" type="number" value="31" min="0"></div>
+<div class="field"><label>Days in Month</label><input id="daysMonth" type="number" value="31" min="0"></div>
+<div class="field"><label>LOP</label><input id="lop" type="number" value="0" min="0"></div>
+</div>
+<h3>Earnings — select and enter amount</h3>
+<div id="earningChecks" class="checks"></div>
+<div id="earningCustom"></div>
+<button type="button" class="light" id="addEarn">+ Add earning head</button>
+<h3>Deductions — select and enter amount</h3>
+<div id="deductionChecks" class="checks"></div>
+<div id="deductionCustom"></div>
+<button type="button" class="light" id="addDed">+ Add deduction head</button>
+<div class="actions screen-actions"><button id="printBtn">Download / Print PDF</button><button class="secondary" id="resetBtn">Reset example</button></div>
+<p class="note">PDF के लिए “Download / Print PDF” दबाएँ और print window में “Save as PDF” चुनें। यह शुरुआती वर्जन आपके डिवाइस पर ही जानकारी रखता है; इसे किसी के साथ साझा नहीं किया जाता।</p>
+</section>
+<section class="panel preview-panel">
+<h2>Salary Slip Preview</h2>
+<div id="slip">
+<div class="slip-head"><div class="logo-wrap"><img id="logoPreview" alt="" style="display:none"></div><div class="company"><h2 id="pCompany">Abryl Laboratories Private Limited</h2><p id="pAddress">Village Bhagwanpur, Tehsil Dera Bassi,<br>District Sahibzada Ajit Singh Nagar, Punjab - 140507, India</p><h3 id="pMonth">Payslip for the month of Jan 2026</h3></div></div>
+<div class="details"><div class="detail-col" id="leftDetails"></div><div class="detail-col" id="rightDetails"></div></div>
+<div class="tables"><div class="table-box"><div class="table-title"><span>Earnings</span><span>Master</span><span>Amount</span></div><div id="earningRows"></div><div class="total"><span>Total Earnings</span><span id="totalEarn">0.00</span></div></div><div class="table-box"><div class="table-title ded"><span>Deductions</span><span>Amount</span></div><div id="deductionRows"></div><div class="total"><span>Total Deductions</span><span id="totalDed">0.00</span></div></div></div>
+<div class="net">Net Pay for the Month <strong id="netPay">0.00</strong><div class="words" id="amountWords"></div></div>
+</div>
+<div class="footer">This is a system generated payslip and does not require signature.</div>
+</section>
+</main>
+<script>
+const earningDefaults=[["Basic",13000,true],["HRA",5200,true],["Conveyance",1600,true],["Medical Allowance",1300,true],["LTA",1300,true],["Flexy Allowance",504,true],["Telephone Expense",500,true],["Mediclaim Reimbursement",1000,true]];
+const deductionDefaults=[["PF",1560,true],["Labour Welfare Fund",5,true],["Professional tax (Punjab development tax)",200,true],["FOOD DEDUCTION",280,true]];
+let earnings=[],deductions=[],logoData="";
+const $=id=>document.getElementById(id);
+function money(n){return (Number(n)||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function amountWords(num){num=Math.floor(Math.abs(num));if(!num)return "Rupees Zero Only";const a=["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"],b=["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];function two(n){return n<20?a[n]:b[Math.floor(n/10)]+(n%10?" "+a[n%10]:"")}function three(n){return n>=100?a[Math.floor(n/100)]+" Hundred"+(n%100?" "+two(n%100):""):two(n)}let out=[];let crore=Math.floor(num/10000000);num%=10000000;let lakh=Math.floor(num/100000);num%=100000;let thousand=Math.floor(num/1000);num%=1000;let hundred=num;if(crore)out.push(three(crore)+" Crore");if(lakh)out.push(three(lakh)+" Lakh");if(thousand)out.push(three(thousand)+" Thousand");if(hundred)out.push(three(hundred));return "Rupees "+out.join(" ")+" Only"}
+function makeChecks(target,items,type){const root=$(target);root.innerHTML="";items.forEach((it,i)=>{const id=type+i;const wrap=document.createElement("label");wrap.className="check";wrap.innerHTML=`<input type="checkbox" ${it.on?"checked":""}> <span>${it.name}</span>`;const inp=wrap.querySelector("input");inp.addEventListener("change",e=>{it.on=e.target.checked;render()});root.appendChild(wrap)})}
+function renderCustom(type){const arr=type==="e"?earnings:deductions;const root=$(type==="e"?"earningCustom":"deductionCustom");root.innerHTML="";arr.forEach((it,i)=>{const row=document.createElement("div");row.className="custom-row";row.innerHTML=`<input aria-label="Head name" value="${it.name.replaceAll('"','&quot;')}" placeholder="Head name"><input aria-label="Amount" type="number" min="0" step="0.01" value="${it.amount}"><button class="remove" type="button">×</button>`;const [name,amt,del]=row.children;name.oninput=()=>{it.name=name.value;render()};amt.oninput=()=>{it.amount=Number(amt.value)||0;render()};del.onclick=()=>{arr.splice(i,1);renderAll()};root.appendChild(row)})}
+function val(id){return $(id).value}
+function detail(label,value){return `<div class="detail-line"><span>${label}:</span><span class="v">${value||""}</span></div>`}
+function render(){const company=val("companyName"),address=val("companyAddress").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll("\n","<br>");$("pCompany").textContent=company;$("pAddress").innerHTML=address;$("pMonth").textContent="Payslip for the month of "+val("month");
+$("leftDetails").innerHTML=[["Name",val("empName")],["Join Date",val("joinDate")],["Designation",val("designation")],["Department",val("department")],["Location",val("location")],["Effective Work Days",val("workDays")],["Days In Month",val("daysMonth")]].map(x=>detail(...x)).join("");
+$("rightDetails").innerHTML=[["Bank Name",val("bankName")],["Bank Account No.",val("bankAccount")],["PF No.",val("pfNo")],["PF UAN",val("uan")],["ESI No.",val("esiNo")],["PAN No.",val("panNo")],["LOP",val("lop")]].map(x=>detail(...x)).join("");
+const e=earnings.filter(x=>x.on),d=deductions.filter(x=>x.on);$("earningRows").innerHTML=e.map(x=>`<div class="pay-row"><span>${x.name}</span><span>${money(x.amount)}</span><span>${money(x.amount)}</span></div>`).join("");$("deductionRows").innerHTML=d.map(x=>`<div class="pay-row ded"><span>${x.name}</span><span>${money(x.amount)}</span></div>`).join("");
+const te=e.reduce((s,x)=>s+(Number(x.amount)||0),0),td=d.reduce((s,x)=>s+(Number(x.amount)||0),0),net=te-td;$("totalEarn").textContent=money(te);$("totalDed").textContent=money(td);$("netPay").textContent=money(net);$("amountWords").textContent="("+amountWords(net)+")";$("logoPreview").src=logoData;$("logoPreview").style.display=logoData?"block":"none"}
+function renderAll(){makeChecks("earningChecks",earnings,"e");makeChecks("deductionChecks",deductions,"d");renderCustom("e");renderCustom("d");render()}
+earningDefaults.forEach(x=>earnings.push({name:x[0],amount:x[1],on:x[2]}));deductionDefaults.forEach(x=>deductions.push({name:x[0],amount:x[1],on:x[2]}));
+$("addEarn").onclick=()=>{earnings.push({name:"Other Earning",amount:0,on:true});renderAll()};$("addDed").onclick=()=>{deductions.push({name:"Other Deduction",amount:0,on:true});renderAll()};
+$("logoInput").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{logoData=r.result;render()};r.readAsDataURL(f)};
+document.querySelectorAll(".editor input,.editor textarea").forEach(el=>{if(el.id!=="logoInput")el.addEventListener("input",render)});
+$("printBtn").onclick=()=>window.print();
+$("resetBtn").onclick=()=>{if(!confirm("Reset the example salary slip?"))return;location.reload()};
+renderAll();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>
