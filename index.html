@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17365d">
+<title>Salary Slip Maker</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--navy:#17365d;--blue:#dce6f1;--line:#64748b;--bg:#f3f6fa}
+*{box-sizing:border-box}body{margin:0;font:14px Arial,sans-serif;background:var(--bg);color:#172033}
+header{background:var(--navy);color:white;padding:16px 18px}header h1{margin:0;font-size:22px}header p{margin:5px 0 0;font-size:12px}
+main{max-width:1100px;margin:18px auto;padding:0 12px}.panel{background:white;border:1px solid #d7dee8;border-radius:10px;padding:15px;margin-bottom:14px;box-shadow:0 2px 7px #1720330a}
+h2{font-size:17px;margin:0 0 12px;color:var(--navy)}h3{font-size:14px;margin:12px 0 8px;color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+label{display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:#344054}
+input,select{width:100%;padding:9px;border:1px solid #bdc7d5;border-radius:6px;font-size:14px;background:white}
+.months{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
+.months label,.heads label{display:flex;align-items:center;gap:7px;font-weight:500;background:#f7f9fc;padding:8px;border-radius:6px}
+.months input,.heads input{width:auto}
+button{border:0;border-radius:7px;padding:10px 14px;background:var(--navy);color:white;font-weight:700;margin:5px 5px 0 0;cursor:pointer}
+button.secondary{background:#52657d}button.light{background:#e6edf5;color:#17365d}
+.month-card{border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin:12px 0;background:#fbfcfe}
+.month-card h3{margin-top:0}.heads{display:flex;flex-wrap:wrap;gap:7px}.heads label{font-size:12px}
+.note{font-size:12px;color:#596579;line-height:1.5}
+.slip{background:white;color:#111;border:1px solid #64748b;padding:10px;margin:12px auto;width:100%;max-width:850px;font-family:Arial,sans-serif}
+.slip-head{display:flex;align-items:center;gap:12px;border-bottom:2px solid #1f2937;padding-bottom:7px}
+.logo{width:58px;height:58px;border:1px solid #888;display:flex;align-items:center;justify-content:center;font-size:10px;text-align:center;overflow:hidden;flex-shrink:0}
+.logo img{max-width:100%;max-height:100%;object-fit:contain}
+.company{text-align:center;flex:1}.company h2{font-size:17px;color:#111;margin:0 0 3px}.company div{font-size:10px}
+.slip-title{text-align:center;font-weight:bold;font-size:13px;padding:6px;border-bottom:1px solid #555}
+.emp,.pay{width:100%;border-collapse:collapse;font-size:10px;margin-top:6px}
+.emp td,.pay td,.pay th{border:1px solid #555;padding:4px 5px}
+.emp td:nth-child(odd){font-weight:bold;background:#f0f2f5;width:17%}
+.pay th{background:#e7edf4;text-align:left}.pay td.num,.pay th.num{text-align:right}
+.net{font-weight:bold;font-size:12px;background:#e7edf4}.words{font-size:10px;margin-top:6px;border:1px solid #555;padding:5px}
+.footer{display:flex;justify-content:space-between;font-size:9px;margin-top:16px}
+.actions{display:flex;flex-wrap:wrap;gap:5px}
+@media print{
+ @page{size:A4 portrait;margin:10mm}
+ body{background:white}.no-print,header,main>.panel{display:none!important}
+ main{margin:0;padding:0;max-width:none}
+ .slip{width:100%;max-width:none;margin:0;border:1px solid #333;page-break-after:always;break-after:page;padding:8mm 7mm 6mm}
+ .slip:last-child{page-break-after:auto;break-after:auto}
+}
+@media(max-width:600px){.slip{overflow-x:auto}.emp,.pay{min-width:580px}}
+</style>
+</head>
+<body>
+<header><h1>Salary Slip Maker</h1><p>Monthly salary slip • Actual calendar days • Print / Save as PDF</p></header>
+<main>
+<section class="panel no-print">
+<h2>1. Company & Employee Details</h2>
+<div class="grid">
+<div><label>Company Name</label><input id="company" value="ABRYL LABORATORIES"></div>
+<div><label>Company Address</label><input id="address" value="Company Address"></div>
+<div><label>Logo (optional)</label><input id="logoFile" type="file" accept="image/*"></div>
+<div><label>Employee Name</label><input id="employee" placeholder="Employee name"></div>
+<div><label>Employee ID</label><input id="empid" placeholder="Employee ID"></div>
+<div><label>Designation</label><input id="designation" placeholder="Designation"></div>
+<div><label>Department</label><input id="department" value="Warehouse"></div>
+<div><label>Bank / A/c (optional)</label><input id="bank" placeholder="Bank details"></div>
+<div><label>Year</label><select id="year"></select></div>
+</div>
+</section>
+<section class="panel no-print">
+<h2>2. Select Salary Months</h2>
+<div class="months" id="months"></div>
+<p class="note">Select one or more months. Each month has separate attendance and salary details.</p>
+<div class="actions"><button onclick="buildMonths()">Load Selected Months</button><button class="light" onclick="selectAll(true)">Select All</button><button class="light" onclick="selectAll(false)">Clear</button></div>
+</section>
+<section class="panel no-print" id="monthInputs" style="display:none">
+<h2>3. Monthly Salary & Attendance</h2>
+<div id="monthForms"></div>
+<div class="actions"><button onclick="renderSlips()">Update Salary Slips</button><button onclick="printAll()">Print / Save All Selected Months PDF</button></div>
+<p class="note">PDF बनाने के लिए Print पर जाएँ और iPhone/Computer में Share या Save to Files / Save as PDF चुनें। अलग-अलग PDF के लिए हर महीने के सामने Print This Month दबाएँ।</p>
+</section>
+<section id="slips"></section>
+</main>
+<script>
+const monthNames=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const headsEarn=['Basic','HRA','Conveyance','Other Allowance','Overtime']; const headsDed=['PF','ESI','Professional Tax','Other Deduction'];
+let selected=[],logoData='';
+const yearEl=document.getElementById('year');
+for(let y=2020;y<=2040;y++){let o=document.createElement('option');o.value=y;o.textContent=y;if(y===new Date().getFullYear())o.selected=true;yearEl.append(o)}
+document.getElementById('months').innerHTML=monthNames.map((m,i)=>`<label><input type="checkbox" value="${i}"> ${m}</label>`).join('');
+function selectAll(v){document.querySelectorAll('#months input').forEach(x=>x.checked=v)}
+document.getElementById('logoFile').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>logoData=r.result;r.readAsDataURL(f)});
+function buildMonths(){
+ selected=[...document.querySelectorAll('#months input:checked')].map(x=>+x.value).sort((a,b)=>a-b);
+ if(!selected.length){alert('कम से कम एक महीना चुनें।');return}
+ document.getElementById('monthInputs').style.display='block';
+ document.getElementById('monthForms').innerHTML=selected.map(m=>{
+ const key='m'+m;
+ return `<div class="month-card" data-month="${m}"><h3>${monthNames[m]} ${yearEl.value}</h3>
+ <div class="grid">
+ ${field(key+'salary','Monthly Gross Salary (₹)','29500','number')}
+ ${field(key+'present','Present Days','','number')}
+ ${field(key+'weekly','Weekly Off (Paid)','','number')}
+ ${field(key+'leave','Paid Leave / CL','0','number')}
+ ${field(key+'holiday','Paid Holidays','0','number')}
+ ${field(key+'half','Half Days','0','number')}
+ ${field(key+'absent','Absent / LOP','0','number')}
+ ${field(key+'basic','Basic Earnings (₹)','18000','number')}
+ ${field(key+'hra','HRA (₹)','7000','number')}
+ ${field(key+'allow','Other Allowance (₹)','4500','number')}
+ ${field(key+'pf','PF Deduction (₹)','1944','number')}
+ ${field(key+'esi','ESI Deduction (₹)','0','number')}
+ ${field(key+'otherded','Other Deduction (₹)','0','number')}
+ </div><h3>Optional Salary Heads</h3>
+ <div class="heads">${headsEarn.map(x=>`<label><input type="checkbox" checked data-head="${x}"> ${x}</label>`).join('')}
+ ${headsDed.map(x=>`<label><input type="checkbox" checked data-head="${x}"> ${x}</label>`).join('')}</div>
+ <div class="actions"><button class="secondary" onclick="renderSlips()">Update Slip</button><button class="light" onclick="printOne(${m})">Print This Month</button></div>
+ </div>`;
+ }).join('');
+ renderSlips();
+}
+function field(id,label,val,type='number'){return `<div><label>${label}</label><input id="${id}" type="${type}" value="${val}" ${type==='number'?'min="0" step="0.01"':''}></div>`}
+function val(id){return parseFloat(document.getElementById(id)?.value)||0}
+function money(n){return '₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function words(n){if(!n)return 'Zero Rupees Only';let a=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'],b=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];function two(x){return x<20?a[x]:b[Math.floor(x/10)]+(x%10?' '+a[x%10]:'')}function three(x){return x>99?a[Math.floor(x/100)]+' Hundred '+(x%100?two(x%100):''):two(x)}let x=Math.floor(n),out='';let crore=Math.floor(x/10000000);x%=10000000;let lakh=Math.floor(x/100000);x%=100000;let thou=Math.floor(x/1000);x%=1000;if(crore)out+=three(crore)+' Crore ';if(lakh)out+=three(lakh)+' Lakh ';if(thou)out+=three(thou)+' Thousand ';if(x)out+=three(x);return out.trim()+' Rupees Only'}
+function monthData(m){
+ let y=+yearEl.value,days=new Date(y,m+1,0).getDate(),k='m'+m;
+ let present=val(k+'present'),weekly=val(k+'weekly'),leave=val(k+'leave'),hol=val(k+'holiday'),half=val(k+'half'),abs=val(k+'absent');
+ let paid=present+weekly+leave+hol+(half*.5);
+ let salary=val(k+'salary'),rate=salary/days,earned=Math.min(days,paid)*rate;
+ let basic=val(k+'basic'),hra=val(k+'hra'),allow=val(k+'allow'),pf=val(k+'pf'),esi=val(k+'esi'),od=val(k+'otherded');
+ let totalEarn=earned, totalDed=pf+esi+od,net=totalEarn-totalDed;
+ return {y,days,present,weekly,leave,hol,half,abs,salary,rate,paid,earned,basic,hra,allow,pf,esi,od,totalEarn,totalDed,net};
+}
+function renderSlips(){
+ if(!selected.length)return;
+ const c=document.getElementById('company').value||'Company Name',addr=document.getElementById('address').value;
+ const emp=document.getElementById('employee').value||'Employee Name',id=document.getElementById('empid').value,des=document.getElementById('designation').value,dep=document.getElementById('department').value,bank=document.getElementById('bank').value;
+ document.getElementById('slips').innerHTML=selected.map(m=>{
+ let d=monthData(m),logo=logoData?`<img src="${logoData}">`:'LOGO';
+ let earnings=[['Gross Pay / Prorated Salary',d.earned]],ded=[['PF',d.pf],['ESI',d.esi],['Other Deduction',d.od]];
+ let earnHtml=earnings.map(x=>`<tr><td>${x[0]}</td><td class="num">${money(x[1])}</td></tr>`).join('');
+ let dedHtml=ded.map(x=>`<tr><td>${x[0]}</td><td class="num">${money(x[1])}</td></tr>`).join('');
+ return `<article class="slip" id="slip${m}"><div class="slip-head"><div class="logo">${logo}</div><div class="company"><h2>${esc(c)}</h2><div>${esc(addr)}</div></div></div>
+ <div class="slip-title">PAY SLIP FOR THE MONTH OF ${monthNames[m].toUpperCase()} ${d.y}</div>
+ <table class="emp"><tr><td>Employee Name</td><td>${esc(emp)}</td><td>Employee ID</td><td>${esc(id)}</td></tr><tr><td>Designation</td><td>${esc(des)}</td><td>Department</td><td>${esc(dep)}</td></tr><tr><td>Bank Details</td><td>${esc(bank)}</td><td>Month Days</td><td>${d.days}</td></tr></table>
+ <table class="pay"><tr><th>EARNINGS</th><th class="num">AMOUNT</th><th>DEDUCTIONS</th><th class="num">AMOUNT</th></tr>
+ <tr><td>Salary for Paid Days (${d.paid.toFixed(1)} / ${d.days})</td><td class="num">${money(d.earned)}</td><td>Provident Fund</td><td class="num">${money(d.pf)}</td></tr>
+ <tr><td>Basic / HRA / Allowances (included)</td><td class="num">${money(d.basic+d.hra+d.allow)}</td><td>ESI</td><td class="num">${money(d.esi)}</td></tr>
+ <tr><td> </td><td class="num"> </td><td>Other Deduction</td><td class="num">${money(d.od)}</td></tr>
+ <tr class="net"><td>TOTAL EARNINGS</td><td class="num">${money(d.totalEarn)}</td><td>TOTAL DEDUCTIONS</td><td class="num">${money(d.totalDed)}</td></tr>
+ <tr class="net"><td colspan="3">NET PAY</td><td class="num">${money(d.net)}</td></tr></table>
+ <div class="words"><b>Amount in Words:</b> ${words(Math.max(0,Math.round(d.net)))}</div>
+ <table class="emp"><tr><td>Attendance</td><td colspan="3">Present: ${d.present} | Weekly Off: ${d.weekly} | Paid Leave: ${d.leave} | Holiday: ${d.hol} | Half Day: ${d.half} | Absent/LOP: ${d.abs}</td></tr></table>
+ <div class="footer"><span>This is a computer generated salary slip.</span><span>Authorized Signatory</span></div></article>`;
+ }).join('');
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function printAll(){renderSlips();window.print()}
+function printOne(m){renderSlips();document.querySelectorAll('.slip').forEach(x=>x.style.display=x.id==='slip'+m?'block':'none');window.print();setTimeout(()=>document.querySelectorAll('.slip').forEach(x=>x.style.display=''),500)}
+document.querySelectorAll('input,select').forEach(el=>el.addEventListener('change',()=>{if(selected.length)renderSlips()}));
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body></html>
